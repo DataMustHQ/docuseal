@@ -131,7 +131,7 @@ jobs:
 
     steps:
       - name: Install packages
-        run: apk add --no-cache build-base git libpq-dev yaml-dev nodejs yarn tar zstd gzip wget unzip vips gcompat chromium
+        run: apk add --no-cache build-base git libpq-dev mariadb-dev yaml-dev nodejs yarn tar zstd gzip wget unzip vips gcompat chromium
       - uses: actions/checkout@v4
       - name: Cache node_modules
         uses: actions/cache@v4
