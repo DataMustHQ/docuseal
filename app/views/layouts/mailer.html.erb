@@ -1,12 +1,29 @@
+<% content = yield %>
 <!DOCTYPE html>
 <html>
   <head>
-    <title></title>
+    <title><%= message.subject %></title>
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-    <style></style>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
   </head>
-  <body dir="<%= TextUtils.rtl?(yield) ? 'rtl' : 'auto' %>">
-    <%= yield %>
-    <%= render partial: 'shared/mailer_attribution' %>
+  <body dir="<%= TextUtils.rtl?(content) ? 'rtl' : 'auto' %>" style="margin:0;padding:0;background-color:#f7f8fb;color:#111827;">
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#f7f8fb" style="background-color:#f7f8fb;">
+      <tr>
+        <td align="center" style="padding:32px 12px;">
+          <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" bgcolor="#ffffff" style="max-width:560px;background-color:#ffffff;border-top:2px solid #1f5faf;">
+            <tr>
+              <td bgcolor="#ffffff" style="padding:22px 32px 0;background-color:#ffffff;<%= EmailTheme::SANS %>font-size:14px;font-weight:bold;line-height:20px;color:#111827;"><%= Docuseal.product_name %></td>
+            </tr>
+            <tr>
+              <td bgcolor="#ffffff" style="padding:24px 32px 28px;background-color:#ffffff;">
+                <h1 style="margin:0 0 20px;<%= EmailTheme::SERIF %>font-size:30px;font-weight:normal;line-height:36px;letter-spacing:-0.4px;color:#111827;"><%= message.subject %></h1>
+                <%= EmailTheme.call(content).html_safe %>
+                <%= render partial: 'shared/mailer_attribution' %>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>

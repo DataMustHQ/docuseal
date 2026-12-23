@@ -91,10 +91,10 @@
     >
       {{ t('powered_by') }}
       <a
-        href="https://www.datamust.com"
+        href="https://github.com/docusealco/docuseal"
         target="_blank"
         class="underline"
-      >DocuMust</a> - {{ t('open_source_documents_software') }}
+      >DocuSeal</a> - {{ t('open_source_documents_software') }}
     </div>
   </div>
 </template>

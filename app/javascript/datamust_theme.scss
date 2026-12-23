@@ -1,0 +1,33 @@
+// DataMust Cloud look, shared by application.scss and form.scss. Colors and corners are in tailwind.config.js.
+@font-face {
+  font-family: 'Figtree';
+  src: url('./fonts/Figtree-Variable.woff2') format('woff2');
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Newsreader';
+  src: url('./fonts/Newsreader-Variable.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+h1,
+h1.font-bold,
+h1.font-semibold {
+  @apply font-display;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+.badge {
+  border-radius: 0;
+}
+
+// Values drawn on a contract page keep the system font, so the theme cannot change how they fit their fields.
+page-container {
+  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}
