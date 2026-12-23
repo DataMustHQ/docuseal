@@ -131,7 +131,7 @@ module Submissions
       composer.page_style(:default, page_size:) do |canvas, style|
         box = canvas.context.box(:media)
         canvas.save_graphics_state do
-          canvas.fill_color('FAF7F5')
+          canvas.fill_color('F7F8FB')
                 .rectangle(0, 0, box.width, 20)
                 .rectangle(0, box.height - 20, box.width, 20)
                 .fill
@@ -512,7 +512,7 @@ module Submissions
                                link: Docuseal::PRODUCT_EMAIL_URL }],
                             font_size: 20,
                             font: [FONT_NAME, { variant: :bold }],
-                            width: 100,
+                            width: 180,
                             padding: [5, 0, 0, 8],
                             position: :float, text_align: :left)
     end
