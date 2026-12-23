@@ -10,7 +10,7 @@ module EmailTheme
   LINK = 'color:#1f5faf;word-break:break-word;'
   BUTTON = 'display:inline-block;padding:12px 22px;background-color:#1f5faf;border:2px solid #1f5faf;' \
            "color:#ffffff;#{SANS}font-size:16px;font-weight:bold;line-height:20px;text-decoration:none;".freeze
-  CODE = "#{SANS}font-size:28px;line-height:36px;letter-spacing:4px;color:#111827;".freeze
+  CODE = "margin:0 0 16px;#{SANS}font-size:28px;line-height:36px;letter-spacing:4px;color:#111827;".freeze
 
   module_function
 
@@ -22,7 +22,7 @@ module EmailTheme
     doc.css('a').each { |node| node['style'] = button?(node) ? BUTTON : LINK }
 
     doc.css('p > b, p > strong').each do |node|
-      node['style'] = CODE if only_child?(node) && node.text.strip.match?(/\A\d{4,8}\z/)
+      node.parent['style'] = CODE if only_child?(node) && node.text.strip.match?(/\A\d{4,8}\z/)
     end
 
     doc.to_html

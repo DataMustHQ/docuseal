@@ -15,7 +15,7 @@ RSpec.describe EmailTheme do
   end
 
   it 'makes a code large' do
-    expect(described_class.call('<p><b>123456</b></p>')).to include('letter-spacing:4px')
+    expect(described_class.call('<p><b>123456</b></p>')).to include('letter-spacing:4px', '<b>123456</b>')
   end
 
   it 'keeps escaped text escaped, and other languages' do
