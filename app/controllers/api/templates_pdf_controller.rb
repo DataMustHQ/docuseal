@@ -94,7 +94,15 @@ module Api
         'required' => field[:required],
         'preferences' => {},
         'areas' => field[:areas].map { |area| area.merge('attachment_uuid' => attachment.uuid) }
-      }.merge(field.slice(:title, :description).compact.stringify_keys)
+      }.merge(field.slice(:title, :description).compact.stringify_keys).merge(signing_date_attributes(field))
+    end
+
+    # "datenow" is only a name in the editor, which saves it as a read-only date with the {{date}} default
+    # (builder.vue). The signing form does not know the type itself.
+    def signing_date_attributes(field)
+      return {} unless field[:type] == 'datenow'
+
+      { 'type' => 'date', 'readonly' => true, 'default_value' => '{{date}}' }
     end
 
     def build_file(doc)
