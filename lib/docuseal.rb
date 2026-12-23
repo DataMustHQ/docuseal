@@ -8,7 +8,7 @@ module Docuseal
   NEWSLETTER_URL = "#{PRODUCT_URL}/newsletters".freeze
   ENQUIRIES_URL = "#{PRODUCT_URL}/enquiries".freeze
   # PRODUCT_NAME = 'DocuSeal'
-  PRODUCT_NAME = 'DocuMust'
+  PRODUCT_NAME = 'DataMust Sign'
   DEFAULT_APP_URL = ENV.fetch('APP_URL', 'http://localhost:3000')
   # The original project: credited in the interface, as its license asks.
   ORIGINAL_NAME = 'DocuSeal'
