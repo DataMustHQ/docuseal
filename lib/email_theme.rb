@@ -8,8 +8,8 @@ module EmailTheme
   SERIF = "font-family:Newsreader,Georgia,'Times New Roman',serif;"
   TEXT = "margin:0 0 16px;#{SANS}font-size:16px;line-height:24px;color:#3a4252;".freeze
   LINK = 'color:#1f5faf;word-break:break-word;'
-  BUTTON = "display:inline-block;padding:12px 22px;background-color:#1f5faf;border:2px solid #1f5faf;color:#ffffff;#{SANS}" \
-           'font-size:16px;font-weight:bold;line-height:20px;text-decoration:none;'.freeze
+  BUTTON = 'display:inline-block;padding:12px 22px;background-color:#1f5faf;border:2px solid #1f5faf;' \
+           "color:#ffffff;#{SANS}font-size:16px;font-weight:bold;line-height:20px;text-decoration:none;".freeze
   CODE = "#{SANS}font-size:28px;line-height:36px;letter-spacing:4px;color:#111827;".freeze
 
   module_function
