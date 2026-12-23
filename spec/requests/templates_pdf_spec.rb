@@ -54,6 +54,17 @@ describe 'Templates PDF API' do
       expect(response.parsed_body['fields'].size).to eq(3)
     end
 
+    it 'saves datenow as the editor does: a read-only date that is filled with the signing date' do
+      fields = [{ name: 'Date', type: 'datenow', role: 'Client', areas: [area] }]
+
+      post '/api/templates/from_pdf', headers:, params: request_body(fields:), as: :json
+
+      expect(response).to have_http_status(:ok)
+      expect(Template.find(response.parsed_body['id']).fields.first).to include(
+        'type' => 'date', 'readonly' => true, 'default_value' => '{{date}}'
+      )
+    end
+
     it 'gives a field without a role to the first signer, and makes one First Party when there are no fields' do
       unassigned = [{ name: 'Sign', type: 'signature', areas: [area] }]
 
