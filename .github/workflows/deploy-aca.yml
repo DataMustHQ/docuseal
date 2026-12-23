@@ -1,35 +1,76 @@
 name: Deploy to Azure Container Apps
 
+# Started by hand only (Actions > this workflow > Run workflow, on master).
+# A push or a merge never deploys.
 on:
-  push:
-    branches: [ "main" ]  # change if your deploy branch is different
   workflow_dispatch:
 
 permissions:
-  id-token: write
   contents: read
 
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
 jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    # optional: only deploy if CI passed if you wire workflow_run instead
+  deploy-prod:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: prod
+    env:
+      AZURE_ACR_NAME: ${{ vars.PROD_AZURE_ACR_NAME }}
+      AZURE_RESOURCE_GROUP: ${{ vars.PROD_AZURE_RESOURCE_GROUP }}
+      AZURE_CONTAINER_APP_NAME: ${{ vars.PROD_AZURE_CONTAINER_APP_NAME }}
+      IMAGE_TAG: ${{ github.sha }}
     steps:
+      - name: Check settings
+        run: |
+          for name in AZURE_ACR_NAME AZURE_RESOURCE_GROUP AZURE_CONTAINER_APP_NAME; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Variable PROD_${name} is not set on the prod environment"
+              exit 1
+            fi
+          done
+
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Azure login
         uses: azure/login@v2
         with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+          creds: ${{ secrets.PROD_AZURE_CREDENTIALS }}
 
-      - name: Deploy to ACA
-        uses: azure/container-apps-deploy-action@v1
-        with:
-          acrName: ${{ secrets.AZURE_ACR_NAME }}
-          resourceGroup: ${{ secrets.AZURE_RESOURCE_GROUP }}
-          containerAppName: ${{ secrets.AZURE_CONTAINER_APP_NAME }}
-          containerAppEnvironment: ${{ secrets.AZURE_CONTAINER_APP_ENV_NAME }}
-          dockerfilePath: ./Dockerfile
-          imageToBuild: ${{ secrets.AZURE_ACR_NAME }}.azurecr.io/docuseal:${{ github.sha }}
+      # Tagged with the commit only, never "latest", so an earlier image stays available for rollback.
+      - name: Build and push the image
+        run: |
+          image="$AZURE_ACR_NAME.azurecr.io/documust:$IMAGE_TAG"
+          az acr login --name "$AZURE_ACR_NAME"
+          docker build --platform linux/amd64 -t "$image" .
+          docker push "$image"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+
+      # Changes the image only; the app's other settings stay as they are.
+      - name: Deploy the image
+        run: |
+          previous=$(az containerapp show -n "$AZURE_CONTAINER_APP_NAME" -g "$AZURE_RESOURCE_GROUP" \
+            --query "properties.template.containers[0].image" -o tsv)
+          echo "Previous image (for rollback): $previous" | tee -a "$GITHUB_STEP_SUMMARY"
+          az containerapp update -n "$AZURE_CONTAINER_APP_NAME" -g "$AZURE_RESOURCE_GROUP" \
+            --image "$IMAGE" --output none
+          echo "New image: $IMAGE" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Wait until the new revision is ready
+        run: |
+          for _ in $(seq 1 30); do
+            state=$(az containerapp show -n "$AZURE_CONTAINER_APP_NAME" -g "$AZURE_RESOURCE_GROUP" \
+              --query "[properties.latestRevisionName, properties.latestReadyRevisionName, properties.template.containers[0].image]" -o tsv | tr '\n' ' ')
+            read -r latest ready image <<< "$state"
+            if [ -n "$latest" ] && [ "$latest" = "$ready" ] && [ "$image" = "$IMAGE" ]; then
+              echo "$latest is ready"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::The new revision did not become ready; the previous image is in the run summary"
+          exit 1
