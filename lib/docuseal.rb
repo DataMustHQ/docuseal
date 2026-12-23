@@ -10,8 +10,11 @@ module Docuseal
   # PRODUCT_NAME = 'DocuSeal'
   PRODUCT_NAME = 'DocuMust'
   DEFAULT_APP_URL = ENV.fetch('APP_URL', 'http://localhost:3000')
-  # GITHUB_URL = 'https://github.com/docusealco/docuseal'
-  GITHUB_URL = 'https://datamust.com'
+  # The original project: credited in the interface, as its license asks.
+  ORIGINAL_NAME = 'DocuSeal'
+  GITHUB_URL = 'https://github.com/docusealco/docuseal'
+  # The source code of this modified version, offered to everyone who uses it (AGPLv3, section 13).
+  SOURCE_CODE_URL = ENV.fetch('SOURCE_CODE_URL', 'https://github.com/DataMustHQ/docuseal')
   # DISCORD_URL = 'https://discord.gg/qygYCDGck9'
   DISCORD_URL = 'https://datamust.com'
   # TWITTER_URL = 'https://twitter.com/docusealco'

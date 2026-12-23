@@ -9,5 +9,7 @@
   <% else %>
     <%= t('powered_by') %>
   <% end %>
-  <a href="<%= Docuseal::PRODUCT_URL %><%= local_assigns[:link_path] %>" class="underline"><%= Docuseal.product_name %></a>
+  <a href="<%= Docuseal::GITHUB_URL %>" class="underline" target="_blank" rel="noopener"><%= Docuseal::ORIGINAL_NAME %></a>
+  <span aria-hidden="true">&middot;</span>
+  <a href="<%= Docuseal::SOURCE_CODE_URL %>" class="underline" target="_blank" rel="noopener"><%= t('source_code') %></a>
 </div>
